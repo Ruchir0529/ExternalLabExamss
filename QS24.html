@@ -1,0 +1,61 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Student Marks</title>
+<style>
+body{font-family:system-ui;padding:16px}
+table{border-collapse:collapse;width:100%;margin-top:8px}
+th,td{padding:8px;border:1px solid #ddd;text-align:center}
+th{cursor:pointer;user-select:none;background:#f4f4f4}
+.controls{display:flex;gap:8px;flex-wrap:wrap}
+input,select,button{padding:6px}
+</style>
+</head>
+<body>
+<div class="controls">
+<select id="subject"><option>All</option><option>Math</option><option>Science</option><option>English</option></select>
+<input id="min" type="number" placeholder="min" style="width:80px">
+<input id="max" type="number" placeholder="max" style="width:80px">
+<button id="reset">Reset</button>
+</div>
+<table id="tbl"></table>
+<script>
+let data=[
+{name:"Asha",Math:82,Science:75,English:88},
+{name:"Bala",Math:65,Science:90,English:70},
+{name:"Chirag",Math:92,Science:85,English:77},
+{name:"Divya",Math:58,Science:64,English:69},
+{name:"Esha",Math:74,Science:72,English:95}
+];
+let cols=["name","Math","Science","English"],dir={};
+const tbl=document.getElementById("tbl"),sub=document.getElementById("subject"),minI=document.getElementById("min"),maxI=document.getElementById("max"),reset=document.getElementById("reset");
+function render(d){
+ tbl.innerHTML="";
+ let thead=document.createElement("thead"),hrow=document.createElement("tr");
+ cols.forEach(c=>{
+  let th=document.createElement("th");th.textContent=c;th.onclick=()=>{dir[c]=!dir[c];d.sort((a,b)=>dir[c]?(a[c]>b[c])?1:-1:(a[c]<b[c])?1:-1);render(d)};
+  hrow.appendChild(th)
+ });
+ thead.appendChild(hrow);tbl.appendChild(thead);
+ let tbody=document.createElement("tbody");
+ d.forEach(r=>{
+  let tr=document.createElement("tr");
+  cols.forEach(c=>{let td=document.createElement("td");td.textContent=r[c];tr.appendChild(td)});
+  tbody.appendChild(tr)
+ });
+ tbl.appendChild(tbody)
+}
+function applyFilter(){
+ let s=sub.value,mi=Number(minI.value||-1e9),ma=Number(maxI.value||1e9);
+ let out=data.filter(row=>{
+  if(s==="All")return ["Math","Science","English"].some(subject=>row[subject]>=mi&&row[subject]<=ma);
+  return row[s]>=mi&&row[s]<=ma
+ });
+ render(out)
+}
+sub.onchange=applyFilter;minI.oninput=maxI.oninput=applyFilter;reset.onclick=()=>{minI.value="";maxI.value="";sub.value="All";render(data)};
+render(data);
+</script>
+</body>
+</html>
